@@ -1,0 +1,69 @@
+# dfmpd-mpris
+
+DFMPDの独立Playerクライアント。LinuxのセッションD-BusへMPRISを公開する。
+Core・mpv・Navidromeの内部実装には依存せず、公開クライアントAPIだけを使う。
+
+## ビルドと起動
+
+Go 1.27.2以降、セッションD-Bus、動作中のDFMPDが必要。
+D-Bus実装に `github.com/godbus/dbus/v5` を使用する。
+新SDK未公開の開発版では `replace => ../SDK` が必要。
+
+```sh
+GOWORK=off go build -o ./bin/dfmpd-mpris ./cmd/dfmpd-mpris
+./bin/dfmpd-mpris
+# または
+./bin/dfmpd-mpris -socket /absolute/private/control.sock
+```
+
+既定名は `org.mpris.MediaPlayer2.dfmpd`。`-name` で別名を明示できる。
+同名が既に所有されている場合は待機・横取りせず起動を拒否する。
+
+```sh
+playerctl -p dfmpd status
+playerctl -p dfmpd play-pause
+playerctl -p dfmpd position 30
+playerctl -p dfmpd volume 0.35
+```
+
+## 対応範囲
+
+- Play/Pause/PlayPause/Stop/Next/Previous、相対Seek・対象TrackId付きSetPosition。
+- 曲名・アーティスト・アルバム・長さ・Artwork、現在位置、0〜1の音量。
+- 状態購読、PropertiesChanged、Coreのシーク識別に基づくSeeked、ローカル単調時計による位置補間。
+- Artworkは公開APIの不透明IDから取得し、私有一時ファイルをOSへ渡す。上流の認証URLは公開しない。
+- Daemon切断時は状態・操作を無効化し、再接続時に初期状態から再同期。操作は再送しない。
+- Player終了・切断でDaemonや再生を終了しない。
+
+Rateは1倍固定。TrackList、ループ、シャッフル、OpenUri、Raise、Quitは未対応。
+未対応操作を有効と表示しない。Paused/Stopped中のNext/PreviousはCoreの対応範囲に従って無効になる。
+MPRISはQuickshell等が使うLyrics・詳細情報・設定APIの代わりではない。
+
+## 検証
+
+`GOWORK=off` でtest/race/vet/buildを実施する。
+共通ルートの `python3 tools/navidrome-e2e.py --race` は私有D-Busで実サーバー、mpv、
+MPRIS、自然終了、自動送り、再接続を検証する。通常のデスクトップセッションは変更しない。
+テストの音声は既定でnull出力。実音出力は明示的な `--audio` 指定時のみ。
+
+独立Gitリポジトリ。GitHubリポジトリ作成・pushは未実施。
+ライセンスはAGPL-3.0（LICENSE参照）。
+
+## 公開寿命と運用
+
+プロセスは常駐監視できるが、有効な再生セッションがある間だけMPRISバス名を取得する。
+未再生・キュー追加だけでは公開しない。読み込み・再生・Pause・自動送り中は維持し、
+Stop確定・最終EOF・Playback障害・結果不明・Daemon切断で解放する。
+公開を解除した後の再生開始はdfmpc/Quickshellを使用する。
+10秒間状態更新がない購読も破棄し、古いPlaying表示を維持しない。
+再接続は観測のみで、操作を再送しない。名前の重複時は所有者を奪わず失敗する。
+
+MPRIS Playは停止後なら先頭、一時停止後なら同じ位置から再生する。
+DFMPD Resumeは停止後の開始操作ではない。CanControlは公開中trueの固定能力。
+音量の確定通知はDaemonの観測値に従い、要求値を先に公開しない。
+SetPositionはboot_id/generationで古い要求を拒否する。
+Paused/StoppedのNext/Previousは現在も未対応で無効表示を維持する。
+
+`contrib/systemd/dfmpd-mpris.service`をuser unitとして導入できる。
+既定バイナリは~/.local/bin/dfmpd-mpris。Daemonとは独立に常駐し、切断後も再接続を待つ。
+Coreのdocs/development-setup.mdに導入・更新・診断・ログ参照手順を記載している。
