@@ -87,3 +87,9 @@ DFMPD_SOCKET; do not enable the separate MPRIS service at the same time.
 replaying media. Private-bus real Navidrome/mpv E2E covers loop/shuffle, managed
 restart, Stop unpublish and Resume/Start semantics. Actual login and Music Presence
 Discord display are manual acceptance checks, not implied by MPRIS success.
+
+Music Presence consumes the existing Linux MPRIS interface. Stable Identity=DFMPD
+and DesktopEntry=dfmpd, typed metadata and optional desktop entry are supplied.
+See contrib/music-presence/README.md for setup and vendor-recognition limitations.
+DFMPD does not auto-enable Discord sharing or upload artwork. A private-bus consumer
+checks this contract; actual Music Presence UI/Discord display remains manual.

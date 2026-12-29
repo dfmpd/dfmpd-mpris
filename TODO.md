@@ -19,3 +19,7 @@
 - [x] Writable observed LoopStatus/Shuffle backed by generic Core Queue modes.
 - [x] Explicit daemon-managed Player restart without media replay (real private-bus E2E).
 - [ ] Normal desktop login and optional Music Presence display acceptance.
+
+- [x] Stable desktop identity/entry and typed MPRIS input contract for Music Presence.
+- [x] Dedicated consumer test for identity, metadata types, no stream URL and Stop unpublish.
+- [ ] Music Presence vendor/UI recognition and explicit Discord sharing acceptance remain external/manual.

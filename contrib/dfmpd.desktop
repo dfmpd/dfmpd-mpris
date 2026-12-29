@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DFMPD
+Comment=Start the selected DFMPD track through the local daemon
+Exec=dfmpc play
+Terminal=false
+NoDisplay=true
+Categories=AudioVideo;Audio;Player;

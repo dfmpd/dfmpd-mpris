@@ -143,7 +143,7 @@ func newBridge(ctx context.Context, conn *dbus.Conn, socket, name, cache string)
 	b := &Bridge{ctx: ctx, socket: socket, conn: conn, cacheDir: cache, name: name}
 	p := func(value any, emit prop.EmitType) *prop.Prop { return &prop.Prop{Value: value, Emit: prop.EmitFalse} }
 	properties, e := prop.Export(conn, objectPath, prop.Map{
-		rootInterface: {"CanQuit": p(false, prop.EmitConst), "CanRaise": p(false, prop.EmitConst), "HasTrackList": p(false, prop.EmitConst), "Identity": p("DFMPD", prop.EmitConst), "SupportedUriSchemes": p([]string{}, prop.EmitConst), "SupportedMimeTypes": p([]string{}, prop.EmitConst)},
+		rootInterface: {"CanQuit": p(false, prop.EmitConst), "CanRaise": p(false, prop.EmitConst), "HasTrackList": p(false, prop.EmitConst), "Identity": p("DFMPD", prop.EmitConst), "DesktopEntry": p("dfmpd", prop.EmitConst), "SupportedUriSchemes": p([]string{}, prop.EmitConst), "SupportedMimeTypes": p([]string{}, prop.EmitConst)},
 		playerInterface: {"LoopStatus": {Value: "None", Writable: true, Emit: prop.EmitFalse}, "Shuffle": {Value: false, Writable: true, Emit: prop.EmitFalse}, "PlaybackStatus": p("Stopped", prop.EmitTrue), "Metadata": p(map[string]dbus.Variant{}, prop.EmitTrue), "Position": p(int64(0), prop.EmitFalse), "Rate": {Value: float64(1), Writable: true, Emit: prop.EmitFalse, Callback: func(c *prop.Change) *dbus.Error {
 			if c.Value.(float64) != 1 {
 				return unsupported()
