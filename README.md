@@ -67,3 +67,23 @@ Paused/StoppedのNext/Previousは現在も未対応で無効表示を維持す�
 `contrib/systemd/dfmpd-mpris.service`をuser unitとして導入できる。
 既定バイナリは~/.local/bin/dfmpd-mpris。Daemonとは独立に常駐し、切断後も再接続を待つ。
 Coreのdocs/development-setup.mdに導入・更新・診断・ログ参照手順を記載している。
+
+## Daemon-managed startup
+
+Core can launch this independent Player using a `kind = "player"` registration
+and a daemon `players = ["INSTANCE"]` setting. It supplies `DFMPD_SOCKET`;
+an explicit `-socket` still overrides the environment. Do not also enable the
+standalone user service for the same bus name. The helper stays alive while the
+daemon runs, but publishes MPRIS only for an active Core playback session.
+
+## Queue modes and managed lifecycle
+
+LoopStatus and Shuffle are writable when the daemon exposes repeat/shuffle.
+MPRIS maps None/Track/Playlist to off/track/queue and sends queue.configure;
+notifications use observed daemon state, not a requested value. No TrackList or
+OpenUri is added. Core can own this process via a configured Player instance and
+DFMPD_SOCKET; do not enable the separate MPRIS service at the same time.
+`dfmpc player restart INSTANCE` explicitly replaces a failed Player without
+replaying media. Private-bus real Navidrome/mpv E2E covers loop/shuffle, managed
+restart, Stop unpublish and Resume/Start semantics. Actual login and Music Presence
+Discord display are manual acceptance checks, not implied by MPRIS success.

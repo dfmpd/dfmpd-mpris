@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	socket := flag.String("socket", "", "DFMPD Unix socket")
+	socket := flag.String("socket", os.Getenv("DFMPD_SOCKET"), "DFMPD Unix socket (default: DFMPD_SOCKET or XDG runtime)")
 	name := flag.String("name", "org.mpris.MediaPlayer2.dfmpd", "MPRIS bus name")
 	flag.Parse()
 	if flag.NArg() != 0 {

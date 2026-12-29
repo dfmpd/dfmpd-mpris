@@ -45,6 +45,8 @@ type Controls struct {
 	CanVolume   bool `json:"can_volume"`
 }
 type State struct {
+	Repeat        string    `json:"repeat"`
+	Shuffle       *bool     `json:"shuffle"`
 	SessionActive bool      `json:"session_active"`
 	Transition    string    `json:"transition"`
 	StopReason    string    `json:"stop_reason"`
@@ -142,7 +144,7 @@ func newBridge(ctx context.Context, conn *dbus.Conn, socket, name, cache string)
 	p := func(value any, emit prop.EmitType) *prop.Prop { return &prop.Prop{Value: value, Emit: prop.EmitFalse} }
 	properties, e := prop.Export(conn, objectPath, prop.Map{
 		rootInterface: {"CanQuit": p(false, prop.EmitConst), "CanRaise": p(false, prop.EmitConst), "HasTrackList": p(false, prop.EmitConst), "Identity": p("DFMPD", prop.EmitConst), "SupportedUriSchemes": p([]string{}, prop.EmitConst), "SupportedMimeTypes": p([]string{}, prop.EmitConst)},
-		playerInterface: {"PlaybackStatus": p("Stopped", prop.EmitTrue), "Metadata": p(map[string]dbus.Variant{}, prop.EmitTrue), "Position": p(int64(0), prop.EmitFalse), "Rate": {Value: float64(1), Writable: true, Emit: prop.EmitFalse, Callback: func(c *prop.Change) *dbus.Error {
+		playerInterface: {"LoopStatus": {Value: "None", Writable: true, Emit: prop.EmitFalse}, "Shuffle": {Value: false, Writable: true, Emit: prop.EmitFalse}, "PlaybackStatus": p("Stopped", prop.EmitTrue), "Metadata": p(map[string]dbus.Variant{}, prop.EmitTrue), "Position": p(int64(0), prop.EmitFalse), "Rate": {Value: float64(1), Writable: true, Emit: prop.EmitFalse, Callback: func(c *prop.Change) *dbus.Error {
 			if c.Value.(float64) != 1 {
 				return unsupported()
 			}
@@ -336,6 +338,14 @@ func (b *Bridge) apply(s State, connected bool) error {
 	}
 	metadata := trackMetadata(s, artURL)
 	values := map[string]any{"PlaybackStatus": status, "Metadata": metadata, "CanGoNext": s.Controls.CanNext, "CanGoPrevious": s.Controls.CanPrevious, "CanPlay": s.Controls.CanPlay, "CanPause": s.Controls.CanPause, "CanSeek": s.Controls.CanSeek}
+	loop := "None"
+	if s.Repeat == "track" {
+		loop = "Track"
+	} else if s.Repeat == "queue" {
+		loop = "Playlist"
+	}
+	shuffle := s.Shuffle != nil && *s.Shuffle
+	values["LoopStatus"], values["Shuffle"] = loop, shuffle
 	if s.Volume != nil {
 		values["Volume"] = *s.Volume / 100
 	}
@@ -435,6 +445,27 @@ func (d *dynamicProperties) GetAll(iface string) (map[string]dbus.Variant, *dbus
 	return v, e
 }
 func (d *dynamicProperties) Set(iface, name string, v dbus.Variant) *dbus.Error {
+	if iface == playerInterface && name == "LoopStatus" {
+		value, ok := v.Value().(string)
+		mode, valid := map[string]string{"None": "off", "Track": "track", "Playlist": "queue"}[value]
+		if !ok || !valid {
+			return dbus.NewError("org.freedesktop.DBus.Error.InvalidArgs", []any{"valid LoopStatus required"})
+		}
+		if d.b.current().Repeat == "" {
+			return unsupported()
+		}
+		return d.b.call("queue.configure", map[string]string{"repeat": mode})
+	}
+	if iface == playerInterface && name == "Shuffle" {
+		value, ok := v.Value().(bool)
+		if !ok {
+			return dbus.NewError("org.freedesktop.DBus.Error.InvalidArgs", []any{"boolean Shuffle required"})
+		}
+		if d.b.current().Shuffle == nil {
+			return unsupported()
+		}
+		return d.b.call("queue.configure", map[string]bool{"shuffle": value})
+	}
 	if iface == playerInterface && (name == "Volume" || name == "Rate") {
 		value, ok := v.Value().(float64)
 		if !ok || math.IsNaN(value) || math.IsInf(value, 0) {
