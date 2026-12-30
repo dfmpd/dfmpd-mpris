@@ -2,6 +2,8 @@
 
 # dfmpd-mpris
 
+> 文書再編中: 初期マイルストーンの記述と後続の追記を含む。現行手順はWebsiteのガイド、詳細契約は本書の参照先を確認する。旧説明との確認済み差分はWebsiteの文書監査へ記録している。
+
 DFMPDの独立Playerクライアント。LinuxのセッションD-BusへMPRISを公開する。
 Core・mpv・Navidromeの内部実装には依存せず、公開クライアントAPIだけを使う。
 
@@ -9,7 +11,7 @@ Core・mpv・Navidromeの内部実装には依存せず、公開クライアン�
 
 Go 1.27.2以降、セッションD-Bus、動作中のDFMPDが必要。
 D-Bus実装に `github.com/godbus/dbus/v5` を使用する。
-新SDK未公開の開発版では `replace => ../SDK` が必要。
+公開SDK `v0.0.0-20261230133754-df96cfdf902a` を使い、隣接SDKは不要。
 
 ```sh
 GOWORK=off go build -o ./bin/dfmpd-mpris ./cmd/dfmpd-mpris
@@ -37,8 +39,8 @@ playerctl -p dfmpd volume 0.35
 - Daemon切断時は状態・操作を無効化し、再接続時に初期状態から再同期。操作は再送しない。
 - Player終了・切断でDaemonや再生を終了しない。
 
-Rateは1倍固定。TrackList、ループ、シャッフル、OpenUri、Raise、Quitは未対応。
-未対応操作を有効と表示しない。Paused/Stopped中のNext/PreviousはCoreの対応範囲に従って無効になる。
+Rateは1倍固定。LoopStatusとShuffleは対応。TrackList、OpenUri、Raise、Quitは未対応。
+未対応操作を有効と表示しない。Next/Previousの可否はCoreのcontrolsに従う。PausedはPlaybackの一時停止読み込み能力が必要。
 MPRISはQuickshell等が使うLyrics・詳細情報・設定APIの代わりではない。
 
 ## 検証
@@ -64,7 +66,7 @@ MPRIS Playは停止後なら先頭、一時停止後なら同じ位置から再�
 DFMPD Resumeは停止後の開始操作ではない。CanControlは公開中trueの固定能力。
 音量の確定通知はDaemonの観測値に従い、要求値を先に公開しない。
 SetPositionはboot_id/generationで古い要求を拒否する。
-Paused/StoppedのNext/Previousは現在も未対応で無効表示を維持する。
+Next/PreviousはCoreの状態保持ナビゲーションとcontrolsに従う。
 
 `contrib/systemd/dfmpd-mpris.service`をuser unitとして導入できる。
 既定バイナリは~/.local/bin/dfmpd-mpris。Daemonとは独立に常駐し、切断後も再接続を待つ。
