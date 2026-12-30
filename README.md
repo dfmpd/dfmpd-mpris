@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
 # dfmpd-mpris
 
 DFMPDの独立Playerクライアント。LinuxのセッションD-BusへMPRISを公開する。

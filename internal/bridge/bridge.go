@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 dot-1245
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Package bridge translates public DFMPD client state to MPRIS. It never
 // controls mpv directly or knows provider APIs or authentication settings.
 package bridge

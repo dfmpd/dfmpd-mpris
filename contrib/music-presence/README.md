@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
 # Music Presence on Linux
 
 DFMPD uses its normal MPRIS Player, not a second Discord/credential plugin.
