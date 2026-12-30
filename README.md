@@ -46,8 +46,8 @@ MPRISはQuickshell等が使うLyrics・詳細情報・設定APIの代わりで�
 MPRIS、自然終了、自動送り、再接続を検証する。通常のデスクトップセッションは変更しない。
 テストの音声は既定でnull出力。実音出力は明示的な `--audio` 指定時のみ。
 
-独立Gitリポジトリ。GitHubリポジトリ作成・pushは未実施。
-ライセンスはAGPL-3.0（LICENSE参照）。
+独立Gitリポジトリ: https://github.com/dfmpd/dfmpd-mpris 。
+ライセンスの適用範囲は末尾のLicense節を参照。
 
 ## 公開寿命と運用
 
@@ -93,3 +93,19 @@ and DesktopEntry=dfmpd, typed metadata and optional desktop entry are supplied.
 See contrib/music-presence/README.md for setup and vendor-recognition limitations.
 DFMPD does not auto-enable Discord sharing or upload artwork. A private-bus consumer
 checks this contract; actual Music Presence UI/Discord display remains manual.
+
+## License
+
+DFMPD-authored software in this repository is licensed under the
+GNU Affero General Public License, version 3 or (at your option) any later
+version (`AGPL-3.0-or-later`). See [LICENSE](LICENSE) for the version 3 text.
+
+Third-party software and materials retain their own licenses. Running an
+external program does not relicense it under this repository's license.
+
+New standalone documentation is intended to use
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and must carry
+an explicit license notice. This policy does not retroactively relicense
+existing documentation; files without a separate notice retain this
+repository's existing license. Source code and code examples remain under
+`AGPL-3.0-or-later` unless explicitly stated otherwise.
